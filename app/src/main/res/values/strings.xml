@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gallery</string>
+
+    <!-- Tabs and screens -->
+    <string name="tab_photos">Photos</string>
+    <string name="tab_albums">Albums</string>
+    <string name="videos">Videos</string>
+    <string name="bin">Bin</string>
+    <string name="album_unnamed">Main storage</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <plurals name="item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+
+    <!-- Permission -->
+    <string name="permission_title">See your photos and videos</string>
+    <string name="permission_text">Gallery shows the photos and videos on this phone. It has no internet permission, so nothing ever leaves the phone.</string>
+    <string name="permission_allow">Allow access</string>
+    <string name="permission_settings">Open settings</string>
+    <string name="permission_denied">Access was turned off. Allow \"Photos and videos\" for Gallery in Settings.</string>
+    <string name="partial_access">Gallery can only see the photos and videos you picked.</string>
+    <string name="partial_access_change">Change</string>
+
+    <!-- Empty and loading states -->
+    <string name="empty_library">No photos or videos yet</string>
+    <string name="empty_bin">The bin is empty</string>
+    <string name="bin_hint">Items in the bin are deleted for good after 30 days.</string>
+    <plurals name="days_left">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Actions -->
+    <string name="back">Back</string>
+    <string name="share">Share</string>
+    <string name="edit">Edit</string>
+    <string name="info">Details</string>
+    <string name="delete">Delete</string>
+    <string name="more">More</string>
+    <string name="set_as">Set as…</string>
+    <string name="select_all">Select all</string>
+    <string name="clear_selection">Clear selection</string>
+    <string name="restore">Restore</string>
+    <string name="delete_forever">Delete for good</string>
+    <string name="empty_bin_action">Empty bin</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="cancel">Cancel</string>
+    <string name="no_app_found">No app on this phone can do that</string>
+    <plurals name="delete_now_title">
+        <item quantity="one">Delete this item?</item>
+        <item quantity="other">Delete %d items?</item>
+    </plurals>
+    <string name="delete_now_text">This phone has no bin, so this can\'t be undone.</string>
+
+    <!-- Details -->
+    <string name="info_name">Name</string>
+    <string name="info_date">Date</string>
+    <string name="info_size">Size</string>
+    <string name="info_resolution">Resolution</string>
+    <string name="info_duration">Length</string>
+    <string name="info_folder">Folder</string>
+    <string name="info_type">Type</string>
+    <string name="megapixels">%1$d × %2$d (%3$.1f MP)</string>
+    <string name="video_failed">This video can\'t be played</string>
+</resources>

@@ -1,0 +1,17 @@
+A simple, private gallery for the photos and videos on your phone.
+
+<b>Features</b>
+
+* Photos and videos grouped by day, newest first, with a fast-scroll handle
+* Albums for every folder (Camera, Screenshots, WhatsApp Images…) and all Videos in one place
+* Swipe through photos, pinch or double-tap to zoom, with full detail on large photos
+* Play videos with play/pause and a seek bar
+* Select many photos at once to share or delete them
+* Bin: restore deleted photos, or delete them for good (Android 11 and newer)
+* Details: date, size, resolution, length and folder
+* Edit in another app, or set as wallpaper or contact photo
+* Opens photos from other apps and from the camera's preview
+
+<b>Privacy</b>
+
+No ads, no analytics, no tracking. The app has no internet permission, so your photos never leave the phone. It reads them through Android's media library and keeps no copies.

@@ -16,18 +16,27 @@ object MediaPermissions {
             Manifest.permission.READ_MEDIA_IMAGES,
             Manifest.permission.READ_MEDIA_VIDEO,
             Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+            Manifest.permission.ACCESS_MEDIA_LOCATION,
         )
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> arrayOf(
             Manifest.permission.READ_MEDIA_IMAGES,
             Manifest.permission.READ_MEDIA_VIDEO,
+            Manifest.permission.ACCESS_MEDIA_LOCATION,
         )
         // Android 10 also needs write access to delete other apps' photos (see the manifest).
         Build.VERSION.SDK_INT == Build.VERSION_CODES.Q -> arrayOf(
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.ACCESS_MEDIA_LOCATION,
         )
-        else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.ACCESS_MEDIA_LOCATION)
     }
+
+    /** Asked for on its own by people who allowed photos before places existed. */
+    const val LOCATION = Manifest.permission.ACCESS_MEDIA_LOCATION
+
+    fun canReadLocation(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(context, LOCATION) == PackageManager.PERMISSION_GRANTED
 
     fun current(context: Context): Access {
         fun granted(permission: String) =

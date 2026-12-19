@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -64,10 +65,11 @@ import com.jayveerraj.gallery.data.Access
 import com.jayveerraj.gallery.data.MediaActions
 import com.jayveerraj.gallery.data.MediaItem
 import com.jayveerraj.gallery.data.MediaPermissions
+import com.jayveerraj.gallery.data.fullName
 import com.jayveerraj.gallery.data.groupByDay
 import java.time.ZoneId
 
-private enum class Tab { Photos, Albums }
+private enum class Tab { Photos, Albums, Search }
 
 @Composable
 fun GalleryApp(viewModel: GalleryViewModel, onFinish: () -> Unit) {
@@ -89,6 +91,10 @@ fun GalleryApp(viewModel: GalleryViewModel, onFinish: () -> Unit) {
             !ActivityCompat.shouldShowRequestPermissionRationale(activity, MediaPermissions.toRequest.first())
     }
     val requestAccess = { permissionLauncher.launch(MediaPermissions.toRequest) }
+    val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        viewModel.refreshAccess()
+    }
+    val requestLocation = { locationLauncher.launch(MediaPermissions.LOCATION) }
 
     if (state.access == Access.None) {
         PermissionScreen(deniedForever = deniedForever, onAllow = requestAccess)
@@ -97,7 +103,7 @@ fun GalleryApp(viewModel: GalleryViewModel, onFinish: () -> Unit) {
 
     val delete = rememberDelete(viewModel)
     Box(Modifier.fillMaxSize()) {
-        MainTabs(viewModel, state, onRequestAccess = requestAccess, delete = delete)
+        MainTabs(viewModel, state, onRequestAccess = requestAccess, onRequestLocation = requestLocation, delete = delete)
 
         BackHandler(enabled = viewModel.backStack.isNotEmpty()) { viewModel.back() }
         // Every open screen stays composed under the top one, so going back keeps its scroll position.
@@ -136,33 +142,75 @@ private fun ScreenContent(screen: Screen, viewModel: GalleryViewModel, state: Li
             onBack = viewModel::back,
             delete = delete,
         )
+        Screen.Favourites -> {
+            val items = remember(state.media, state.favourites) { viewModel.itemsFor(ViewerSource.Favourites, state) }
+            LibraryGridScreen(
+                title = stringResource(R.string.favourites),
+                items = items,
+                onOpen = { viewModel.open(Screen.Viewer(ViewerSource.Favourites, it.id)) },
+                onBack = viewModel::back,
+                delete = delete,
+            )
+        }
+        Screen.Places -> PlacesScreen(
+            state = state,
+            countryName = viewModel::countryName,
+            onOpenPlace = { viewModel.open(Screen.PlaceScreen(it.level, it.key, it.title)) },
+            onBack = viewModel::back,
+        )
+        is Screen.PlaceScreen -> {
+            val source = ViewerSource.InPlace(screen.level, screen.key)
+            val items = remember(state.media, state.placeOf, source) { viewModel.itemsFor(source, state) }
+            LibraryGridScreen(
+                title = screen.title,
+                items = items,
+                onOpen = { viewModel.open(Screen.Viewer(source, it.id)) },
+                onBack = viewModel::back,
+                delete = delete,
+            )
+        }
         Screen.Bin -> BinScreen(state.bin, onBack = viewModel::back)
         is Screen.Viewer -> {
             val items = remember(state.media, state.videos, screen.source) { viewModel.itemsFor(screen.source, state) }
-            ViewerScreen(items, screen.startId, onBack = viewModel::back, onDelete = { delete(listOf(it)) {} })
+            ViewerScreen(
+                items = items,
+                startId = screen.startId,
+                onBack = viewModel::back,
+                onDelete = { delete(listOf(it)) {} },
+                favourites = state.favourites,
+                onToggleFavourite = viewModel::toggleFavourite,
+                placeName = { item -> state.placeOf[item.id]?.fullName(viewModel::countryName) },
+            )
         }
     }
 }
 
 @Composable
-private fun MainTabs(viewModel: GalleryViewModel, state: LibraryState, onRequestAccess: () -> Unit, delete: Delete) {
+private fun MainTabs(
+    viewModel: GalleryViewModel,
+    state: LibraryState,
+    onRequestAccess: () -> Unit,
+    onRequestLocation: () -> Unit,
+    delete: Delete,
+) {
     var tab by rememberSaveable { mutableStateOf(Tab.Photos) }
     var selection by remember { mutableStateOf(emptySet<Long>()) }
     val selecting = selection.isNotEmpty() && tab == Tab.Photos
     BackHandler(enabled = selecting) { selection = emptySet() }
-    BackHandler(enabled = tab == Tab.Albums && viewModel.backStack.isEmpty()) { tab = Tab.Photos }
+    BackHandler(enabled = tab != Tab.Photos && viewModel.backStack.isEmpty()) { tab = Tab.Photos }
 
     Scaffold(
         topBar = {
-            if (selecting) {
-                SelectionBar(
+            when {
+                selecting -> SelectionBar(
                     selected = state.media.filter { it.id in selection },
                     onClear = { selection = emptySet() },
                     onSelectAll = { selection = state.media.mapTo(HashSet()) { it.id } },
                     delete = delete,
                 )
-            } else {
-                TopAppBar(title = { Text(stringResource(if (tab == Tab.Photos) R.string.tab_photos else R.string.tab_albums)) })
+                // The search tab has its own search box at the top.
+                tab == Tab.Search -> {}
+                else -> TopAppBar(title = { Text(stringResource(if (tab == Tab.Photos) R.string.tab_photos else R.string.tab_albums)) })
             }
         },
         bottomBar = {
@@ -182,6 +230,15 @@ private fun MainTabs(viewModel: GalleryViewModel, state: LibraryState, onRequest
                     icon = { Icon(AppIcons.PhotoLibrary, null) },
                     label = { Text(stringResource(R.string.tab_albums)) },
                 )
+                NavigationBarItem(
+                    selected = tab == Tab.Search,
+                    onClick = {
+                        tab = Tab.Search
+                        selection = emptySet()
+                    },
+                    icon = { Icon(Icons.Filled.Search, null) },
+                    label = { Text(stringResource(R.string.tab_search)) },
+                )
             }
         },
     ) { padding ->
@@ -190,10 +247,16 @@ private fun MainTabs(viewModel: GalleryViewModel, state: LibraryState, onRequest
             tab == Tab.Albums -> AlbumsTab(
                 state = state,
                 contentPadding = padding,
+                countryName = viewModel::countryName,
                 onOpenAlbum = { viewModel.open(Screen.AlbumScreen(it)) },
                 onOpenVideos = { viewModel.open(Screen.Videos) },
+                onOpenFavourites = { viewModel.open(Screen.Favourites) },
+                onOpenPlaces = { viewModel.open(Screen.Places) },
+                onOpenPlace = { viewModel.open(Screen.PlaceScreen(it.level, it.key, it.title)) },
+                onAllowLocation = onRequestLocation,
                 onOpenBin = { viewModel.open(Screen.Bin) },
             )
+            tab == Tab.Search -> SearchTab(viewModel, state, contentPadding = padding, onAllowLocation = onRequestLocation, delete = delete)
             state.media.isEmpty() && state.access == Access.Full -> EmptyState(stringResource(R.string.empty_library), padding)
             else -> MediaGrid(
                 sections = state.days,
@@ -273,7 +336,7 @@ fun BackButton(onBack: () -> Unit) {
 
 /** Top bar while photos are selected: share or delete them all at once. */
 @Composable
-private fun SelectionBar(selected: List<MediaItem>, onClear: () -> Unit, onSelectAll: () -> Unit, delete: Delete) {
+fun SelectionBar(selected: List<MediaItem>, onClear: () -> Unit, onSelectAll: () -> Unit, delete: Delete) {
     val context = LocalContext.current
     TopAppBar(
         navigationIcon = {

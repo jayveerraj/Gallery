@@ -3,7 +3,10 @@ A simple, private gallery for the photos and videos on your phone.
 <b>Features</b>
 
 * Photos and videos grouped by day, newest first, with a fast-scroll handle
-* Albums for every folder (Camera, Screenshots, WhatsApp Images…) and all Videos in one place
+* Albums for every folder (Camera, Screenshots, WhatsApp Images…), Videos and Favourites
+* Places: photos grouped by town, state or country, found on the phone without the internet
+* Search by place, year, month, folder, videos or favourites, like "goa 2024 videos"
+* Favourites with one tap
 * Swipe through photos, pinch or double-tap to zoom, with full detail on large photos
 * Play videos with play/pause and a seek bar
 * Select many photos at once to share or delete them

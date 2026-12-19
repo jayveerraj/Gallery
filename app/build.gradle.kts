@@ -80,6 +80,7 @@ dependencies {
     implementation(libs.telephoto.zoomable.image.coil3)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui.compose)
+    implementation(libs.androidx.exifinterface)
 
     testImplementation(libs.junit)
 }

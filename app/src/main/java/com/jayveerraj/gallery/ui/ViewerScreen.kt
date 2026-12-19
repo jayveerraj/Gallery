@@ -26,6 +26,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
@@ -96,6 +98,9 @@ fun ViewerScreen(
     startId: Long,
     onBack: () -> Unit,
     onDelete: ((MediaItem) -> Unit)?,
+    favourites: Set<Long> = emptySet(),
+    onToggleFavourite: ((MediaItem) -> Unit)? = null,
+    placeName: (MediaItem) -> String? = { null },
 ) {
     if (items.isEmpty()) {
         LaunchedEffect(Unit) { onBack() }
@@ -153,6 +158,13 @@ fun ViewerScreen(
                 if (current.isVideo && current == settled) VideoControls(player, playback)
                 Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
                     ChromeButton(Icons.Filled.Share, R.string.share) { MediaActions.share(context, listOf(current)) }
+                    if (onToggleFavourite != null && current.isInLibrary) {
+                        val favourite = current.id in favourites
+                        ChromeButton(
+                            if (favourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            if (favourite) R.string.unfavourite else R.string.favourite,
+                        ) { onToggleFavourite(current) }
+                    }
                     if (current.isInLibrary && !current.isVideo) {
                         ChromeButton(Icons.Filled.Edit, R.string.edit) { MediaActions.edit(context, current) }
                     }
@@ -166,7 +178,7 @@ fun ViewerScreen(
     }
 
     if (showInfo) {
-        ModalBottomSheet(onDismissRequest = { showInfo = false }) { InfoSheet(current) }
+        ModalBottomSheet(onDismissRequest = { showInfo = false }) { InfoSheet(current, placeName(current)) }
     }
 }
 
@@ -216,7 +228,7 @@ private fun ViewerTopBar(item: MediaItem, onBack: () -> Unit) {
 
 @Composable
 private fun ChromeButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 72.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 64.dp)) {
         IconButton(onClick = onClick) { Icon(icon, contentDescription = null, tint = Color.White) }
         Text(stringResource(label), color = Color.White, style = MaterialTheme.typography.labelSmall)
     }
@@ -413,10 +425,11 @@ private fun DarkSystemBars(chromeVisible: Boolean) {
 }
 
 @Composable
-private fun InfoSheet(item: MediaItem) {
+private fun InfoSheet(item: MediaItem, place: String?) {
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {
         InfoRow(R.string.info_name, item.name)
         if (item.dateMillis > 0) InfoRow(R.string.info_date, "${fullDate(item.dateMillis)}, ${timeOfDay(item.dateMillis)}")
+        if (place != null) InfoRow(R.string.info_place, place)
         if (item.sizeBytes > 0) InfoRow(R.string.info_size, fileSize(item.sizeBytes))
         if (item.width > 0 && item.height > 0) {
             InfoRow(

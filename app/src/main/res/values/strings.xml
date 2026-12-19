@@ -5,8 +5,34 @@
     <!-- Tabs and screens -->
     <string name="tab_photos">Photos</string>
     <string name="tab_albums">Albums</string>
+    <string name="tab_search">Search</string>
     <string name="videos">Videos</string>
+    <string name="favourites">Favourites</string>
+    <string name="folders">Folders</string>
     <string name="bin">Bin</string>
+
+    <!-- Places -->
+    <string name="places">Places</string>
+    <string name="see_all">See all</string>
+    <string name="place_city">Towns</string>
+    <string name="place_region">States</string>
+    <string name="place_country">Countries</string>
+    <string name="places_allow_text">Group photos by where they were taken. The places are found on the phone, without the internet.</string>
+    <string name="places_allow">Allow</string>
+    <string name="places_none">No photos with a location yet. Turn on location in the camera app to save where photos are taken.</string>
+    <string name="places_credit">Place names from GeoNames (geonames.org), CC BY 4.0</string>
+    <plurals name="places_finding">
+        <item quantity="one">Finding places… %1$,d of %2$,d photo</item>
+        <item quantity="other">Finding places… %1$,d of %2$,d photos</item>
+    </plurals>
+
+    <!-- Search -->
+    <string name="search_hint">Places, years, months, folders…</string>
+    <string name="search_tip">Every word must match: \"goa 2024 videos\" finds the videos taken in Goa in 2024.</string>
+    <string name="search_types">Show only</string>
+    <string name="search_years">Years</string>
+    <string name="search_no_results">Nothing found</string>
+    <string name="clear_search">Clear search</string>
     <string name="album_unnamed">Main storage</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
@@ -40,6 +66,8 @@
     <!-- Actions -->
     <string name="back">Back</string>
     <string name="share">Share</string>
+    <string name="favourite">Favourite</string>
+    <string name="unfavourite">Unfavourite</string>
     <string name="edit">Edit</string>
     <string name="info">Details</string>
     <string name="delete">Delete</string>
@@ -63,6 +91,7 @@
     <!-- Details -->
     <string name="info_name">Name</string>
     <string name="info_date">Date</string>
+    <string name="info_place">Place</string>
     <string name="info_size">Size</string>
     <string name="info_resolution">Resolution</string>
     <string name="info_duration">Length</string>

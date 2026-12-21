@@ -1,5 +1,8 @@
-"""Builds app/src/main/assets/places.bin.gz, the offline list of world places Gallery uses to name
+"""Builds app/src/main/assets/places.bin.gzip, the offline list of world places Gallery uses to name
 the place a photo was taken.
+
+The file must not end in ".gz": the Android Gradle plugin unzips such assets and drops the
+extension when building the APK, so the app could not find it.
 
 Data: GeoNames (https://www.geonames.org), CC BY 4.0. cities1000 lists every populated place with
 at least 1,000 people; admin1CodesASCII gives the state/province names.
@@ -21,7 +24,7 @@ import zipfile
 from pathlib import Path
 
 BASE = "https://download.geonames.org/export/dump/"
-OUT = Path(__file__).resolve().parent.parent / "app" / "src" / "main" / "assets" / "places.bin.gz"
+OUT = Path(__file__).resolve().parent.parent / "app" / "src" / "main" / "assets" / "places.bin.gzip"
 
 # Parts of a city, and places that no longer exist, would split one town into many "places".
 SKIPPED_FEATURES = {"PPLX", "PPLH", "PPLQ", "PPLW", "PPLCH"}

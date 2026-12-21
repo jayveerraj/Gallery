@@ -142,7 +142,7 @@ class PlaceIndex private constructor(
             )
         }
 
-        /** Reads places.bin.gz as written by scripts/places.py. */
+        /** Reads places.bin.gzip as written by scripts/places.py. */
         fun read(input: InputStream): PlaceIndex = DataInputStream(GZIPInputStream(input).buffered()).use { data ->
             val magic = ByteArray(4).also { data.readFully(it) }
             require(String(magic, Charsets.US_ASCII) == "GPLC" && data.readInt() == 1) { "Unknown places file" }

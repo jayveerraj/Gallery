@@ -48,7 +48,7 @@ No ads, no analytics, no tracking and no logging.
 python scripts/places.py
 ```
 
-This downloads the newest GeoNames data and rewrites `app/src/main/assets/places.bin.gz`.
+This downloads the newest GeoNames data and rewrites `app/src/main/assets/places.bin.gzip`.
 
 ## Download / build
 

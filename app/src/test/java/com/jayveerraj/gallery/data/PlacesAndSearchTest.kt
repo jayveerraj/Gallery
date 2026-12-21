@@ -43,7 +43,7 @@ class PlacesAndSearchTest {
 
     @Test
     fun bundledPlacesNameRealTowns() {
-        val index = File("src/main/assets/places.bin.gz").inputStream().use(PlaceIndex::read)
+        val index = File("src/main/assets/places.bin.gzip").inputStream().use(PlaceIndex::read)
         assertEquals(Place("Ahmedabad", "Gujarat", "IN"), index.nearest(GeoPoint(23.0258, 72.5873)))
         assertEquals("IN", index.nearest(GeoPoint(15.4989, 73.8278))?.countryCode)
         assertEquals("CH", index.nearest(GeoPoint(47.3769, 8.5417))?.countryCode)

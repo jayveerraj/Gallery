@@ -193,7 +193,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
         locateJob = viewModelScope.launch(Dispatchers.IO) {
             previous?.cancelAndJoin()
             val cache = locations ?: locationStore.load().also { locations = it }
-            val index = placeIndex ?: getApplication<Application>().assets.open("places.bin.gz").use(PlaceIndex::read)
+            val index = placeIndex ?: getApplication<Application>().assets.open("places.bin.gzip").use(PlaceIndex::read)
                 .also { placeIndex = it }
             val placeOf = HashMap<Long, Place>()
             val todo = ArrayList<MediaItem>()
